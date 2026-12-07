@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STK Sudan prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday product: calm, trustworthy, bilingual, built for weak connections
+   IDEA the shipped platform itself, switchable between website and phone app, and between the four roles
+   PICTURE the live product screen; the review stepper and the Nile-scene video posters carry the look
+   COLOUR white ground, Nile blue #0f4c81 dominant, sand #f3e3c3 support, hibiscus red #c8102e accent, green for ready
+   TYPE Readex Pro for headings + IBM Plex Sans Arabic for text (both Latin and Arabic)
+   LAYOUT web: sidebar + content; app: phone frame with bottom tabs; phone screens stack nav on top */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c141d);--ink:light-dark(#14202c,#e7edf3);--mute:light-dark(#55636f,#9fb0bf);--nile:light-dark(#0f4c81,#6fb0ea);--nileink:light-dark(#ffffff,#08121b);--band:light-dark(#0f4c81,#0b2a47);--sand:light-dark(#f3e3c3,#2b2417);--sandink:light-dark(#5a4520,#e9d6ad);--red:light-dark(#c8102e,#ff6b7d);--ok:light-dark(#1d7a47,#5fd394);--line:light-dark(#dfe5ea,#24323f);--soft:light-dark(#f4f7fa,#121d28);--card:light-dark(#ffffff,#101a24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--soft);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.1;letter-spacing:-.01em;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(26px,3.2vw,36px)}h2{font-size:20px}h3{font-size:17px}
+p{margin:0 0 .8em}
+a{color:var(--nile)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.top{background:var(--band);color:#fff;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:10px max(3vw,16px)}
+.brand{display:flex;gap:10px;align-items:center;font-family:"Readex Pro",sans-serif;font-weight:600;font-size:17px;margin-inline-end:auto}
+.brand small{display:block;font:400 13px "IBM Plex Sans Arabic",sans-serif;opacity:.8}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctl label{font-size:13px;opacity:.85}
+.ctl select{background:#ffffff1a;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:8px 10px;min-height:40px}
+.ctl select option{color:#14202c}
+.seg{display:inline-flex;border:1px solid #ffffff66;border-radius:9px;overflow:hidden}
+.seg button{background:none;border:0;color:#fff;padding:8px 12px;min-height:40px}
+.seg button[aria-pressed=true]{background:#fff;color:#0f4c81;font-weight:600}
+.ibtn{background:none;border:1px solid #ffffff66;color:#fff;border-radius:9px;min-height:40px;min-width:40px;padding:6px 10px;position:relative}
+.badge{position:absolute;top:-6px;inset-inline-end:-6px;background:var(--red);color:#fff;border-radius:10px;font-size:12px;padding:0 6px;line-height:18px}
+.stage{padding:0}
+.device{background:var(--bg);position:relative;display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 62px)}
+#nav{border-inline-end:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px}
+#nav button{background:none;border:0;text-align:start;padding:10px 12px;border-radius:9px;min-height:44px;display:flex;gap:10px;align-items:center;color:var(--ink)}
+#nav button svg{flex:none;opacity:.7}
+#nav button[aria-current=true]{background:var(--sand);color:var(--sandink);font-weight:600}
+#nav button:hover{background:var(--soft)}
+main{padding:24px clamp(16px,3vw,40px) 90px;max-width:1080px;width:100%}
+#tabs,.sbar,.abar{display:none}
+.app .stage{padding:20px 12px 40px;display:flex;justify-content:center}
+.app .device{display:flex;flex-direction:column;width:390px;max-width:100%;height:min(820px,calc(100vh - 120px));min-height:600px;border:10px solid #0b0f14;border-radius:40px;overflow:hidden;box-shadow:0 20px 50px #0003}
+.app #nav{display:none}
+.app .sbar{display:flex;justify-content:space-between;padding:8px 22px 4px;font-size:13px;font-weight:600;background:var(--band);color:#fff}
+.app .abar{display:flex;align-items:center;gap:8px;background:var(--band);color:#fff;padding:6px 14px 12px;font-family:"Readex Pro",sans-serif;font-size:18px}
+.abar .dsv{margin-inline-start:auto;font:500 12px "IBM Plex Sans Arabic",sans-serif;background:#ffffff26;border-radius:20px;padding:3px 9px}
+.app main{flex:1;overflow-y:auto;padding:16px 14px 90px}
+.app h1{font-size:24px}
+.app #tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--bg)}
+#tabs button{background:none;border:0;padding:8px 2px 10px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;color:var(--mute)}
+#tabs button[aria-current=true]{color:var(--nile);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.grid .card{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sp{margin-inline-start:auto}
+.muted{color:var(--mute);font-size:14px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--nile);color:var(--nileink);font-weight:600}
+.btn.alt{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--red);color:#fff}
+.btn.ok{background:var(--ok);color:var(--nileink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap;background:var(--soft);border:1px solid var(--line)}
+.chip.ok{color:var(--ok);border-color:currentColor;background:none}
+.chip.fix{color:var(--red);border-color:currentColor;background:none}
+.chip.rev{color:var(--nile);border-color:currentColor;background:none}
+.chip.sand{background:var(--sand);color:var(--sandink);border-color:transparent}
+.fbtn{background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:6px 14px;min-height:40px}
+.fbtn[aria-pressed=true]{background:var(--nile);color:var(--nileink);border-color:var(--nile)}
+input[type=text],input[type=search],input[type=date],select.f,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.fl{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.list{list-style:none;margin:0;padding:0}
+.list>li{border-bottom:1px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.list>li:last-child{border-bottom:0}
+.lnk{background:none;border:0;padding:0;color:var(--nile);font-weight:600;text-align:start;min-height:32px}
+.hero{background:var(--sand);color:var(--sandink);border-radius:16px;padding:20px;margin-bottom:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.hero h1{color:var(--sandink)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:14px 0 6px}
+.steps div{border-top:6px solid var(--line);padding-top:6px;font-size:13px;color:var(--mute)}
+.steps div.on{border-color:var(--nile);color:var(--ink);font-weight:600}
+.steps div.now{border-color:var(--red)}
+.steps div.done{border-color:var(--ok)}
+.doc{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.doc .note{background:var(--soft);border-inline-start:4px solid var(--red);padding:8px 10px;border-radius:6px;margin-top:8px;font-size:15px}
+.hist{list-style:none;padding:0;margin:0;font-size:14px}
+.hist li{padding:6px 0 6px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:5.5em 1fr;gap:8px}
+.vid{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:#0b2a47}
+.vid svg{position:absolute;inset:0;width:100%;height:100%}
+.vid .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;border:0;background:#fffffff0;color:#0f4c81;font-size:22px}
+.vid .tag{position:absolute;top:10px;inset-inline-start:10px;background:var(--red);color:#fff;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600}
+.vid .aud{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#0b2a47;font-weight:600}
+.tx{background:var(--soft);border-radius:10px;padding:12px;font-size:15px;max-height:180px;overflow:auto}
+.bub{max-width:80%;padding:8px 12px;border-radius:14px;margin:6px 0;background:var(--soft);border:1px solid var(--line)}
+.bub.me{margin-inline-start:auto;background:var(--nile);color:var(--nileink);border-color:var(--nile)}
+.bub.sys{max-width:100%;text-align:center;background:none;border:0;color:var(--mute);font-size:13px}
+.lock{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px}
+.tog input{width:22px;height:22px;accent-color:var(--nile)}
+.side{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.side [dir=rtl]{font-family:"IBM Plex Sans Arabic",sans-serif}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:600}
+#fab{position:fixed;bottom:20px;inset-inline-end:20px;z-index:20;background:var(--red);color:#fff;border:0;border-radius:28px;padding:12px 18px;min-height:52px;font-weight:600;box-shadow:0 6px 20px #0004}
+.app #fab{position:absolute;bottom:72px}
+#chat{position:fixed;bottom:84px;inset-inline-end:20px;z-index:21;width:min(370px,calc(100vw - 32px));height:min(520px,calc(100vh - 120px));background:var(--bg);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px #0005;display:none;flex-direction:column;overflow:hidden}
+.app #chat{position:absolute;inset:auto 8px 64px 8px;width:auto;height:72%}
+#chat.open{display:flex}
+#chat header{background:var(--band);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:8px;font-weight:600}
+#chat header button{margin-inline-start:auto;background:none;border:0;color:#fff;font-size:22px;min-width:40px;min-height:40px}
+#clog{flex:1;overflow:auto;padding:10px 12px}
+#cform{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+#pop{position:absolute;top:62px;inset-inline-end:max(3vw,16px);z-index:30;width:min(360px,calc(100vw - 32px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px #0004;padding:8px 14px;display:none}
+#pop.open{display:block}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#14202c;color:#fff;padding:10px 16px;border-radius:10px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+#toast.on{opacity:1}
+.foot{padding:10px max(3vw,16px);font-size:13px;color:var(--mute)}
+/* public website (signed out) */
+body.pub:not(.app) .device{display:block}
+body.pub:not(.app) #nav{flex-direction:row;flex-wrap:wrap;align-items:center;border-inline-end:0;border-bottom:1px solid var(--line);padding:8px max(3vw,16px);gap:4px}
+.pub #nav button svg{display:none}
+.pub #nav button[data-go=signin]{margin-inline-start:auto;background:var(--red);color:#fff;font-weight:600;padding-inline:18px}
+body.pub:not(.app) main{max-width:1180px;margin:auto}
+.lhero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center;background:var(--sand);color:var(--sandink);border-radius:20px;overflow:hidden;margin-bottom:26px}
+.lhero .ltext{padding:clamp(20px,4vw,48px)}
+.lhero h1{font-size:clamp(30px,4.4vw,50px);line-height:1.05;color:var(--sandink)}
+.lhero .lsub{font-size:18px;max-width:34em}
+.lpic{align-self:stretch;min-height:280px;position:relative}
+.lpic svg{position:absolute;inset:0;width:100%;height:100%}
+.feat h3{display:flex;gap:8px;align-items:center}
+.feat svg{color:var(--nile)}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.how div{border-top:6px solid var(--nile);padding-top:10px}
+.how div:last-child{border-color:var(--ok)}
+.lfoot{background:var(--band);color:#fff;border-radius:16px;padding:22px;margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px}
+.lfoot .lnk{color:#fff;font-weight:400}
+.app .lhero,.app .how{grid-template-columns:1fr}.app .lpic{min-height:190px;order:-1}
+@media(max-width:760px){.lhero{grid-template-columns:1fr}.lpic{min-height:200px;order:-1}.how{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:760px){.device{display:block}#nav{flex-direction:row;overflow-x:auto;border-inline-end:0;border-bottom:1px solid var(--line);padding:8px}#nav button{flex:none;white-space:nowrap}#nav button svg{display:none}.side{grid-template-columns:1fr}.hero{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.brand small{display:none}}
+.app .side{grid-template-columns:1fr}.app .hero{grid-template-columns:1fr}
+.app .stack thead{display:none}.app .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.app .stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.app .stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="#f3e3c3"/><path d="M7 12q5.5-3 11 0v15q-5.5-3-11 0z" fill="#0f4c81"/><path d="M29 12q-5.5-3-11 0v15q5.5-3 11 0z" fill="#1d6fb3"/><path d="M6 30q6-3 12 0t12 0" stroke="#c8102e" stroke-width="2.4" fill="none"/></svg><span><span data-t="brand">Share the Knowledge Sudan</span><small data-t="proto">Clickable prototype of the SRS</small></span></div>
+  <div class="ctl">
+    <label for="role" data-t="viewas">View as</label>
+    <select id="role"><option value="visitor">Visitor (signed out)</option><option value="student">Student</option><option value="reviewer">Reviewer</option><option value="mentor">Mentor</option><option value="admin">Administrator</option></select>
+    <div class="seg" role="group" aria-label="Channel"><button id="mWeb" aria-pressed="true" data-t="web">Website</button><button id="mApp" aria-pressed="false" data-t="app">Mobile app</button></div>
+    <button class="ibtn" id="lang" aria-label="Switch language">العربية</button>
+    <button class="ibtn" id="bell" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="badge" id="bcount">0</span></button>
+  </div>
+</header>
+<div id="pop" role="dialog" aria-label="Notifications"></div>
+<div class="stage">
+  <div class="device" id="device">
+    <div class="sbar"><span>9:41</span><span>3G ▮▮▯</span></div>
+    <div class="abar"><span id="atitle">Home</span><span class="dsv" data-t="dsaver">Data saver on</span></div>
+    <nav id="nav" aria-label="Main"></nav>
+    <main id="main"></main>
+    <nav id="tabs" aria-label="App tabs"></nav>
+    <button id="fab" data-t="chat">Ask us</button>
+    <section id="chat" aria-label="Assistant">
+      <header><span data-t="assistant">Assistant</span><span class="chip" style="background:#ffffff26;border:0;color:#fff" id="cmode">AI</span><button id="cclose" aria-label="Close">×</button></header>
+      <div id="clog"></div>
+      <form id="cform"><input type="text" id="cin" autocomplete="off" aria-label="Message"><button class="btn" data-t="send">Send</button></form>
+    </section>
+  </div>
+</div>
+<p class="foot" data-t="sample">Prototype with sample data. People, dates and reference numbers are illustrative; scholarship deadlines are not the providers' real dates.</p>
+<div id="toast" role="status"></div>
+<script>
+{
+const D=[
+['brand','Share the Knowledge Sudan','شارك المعرفة السودان'],['proto','Clickable prototype of the SRS','نموذج أولي تفاعلي من وثيقة المتطلبات'],['viewas','View as','العرض كـ'],['web','Website','الموقع'],['app','Mobile app','التطبيق'],['dsaver','Data saver on','توفير البيانات مفعّل'],['chat','Ask us','اسألنا'],['assistant','Assistant','المساعد'],['send','Send','إرسال'],
+['sample','Prototype with sample data. People, dates and reference numbers are illustrative; scholarship deadlines are not the providers\' real dates.','نموذج ببيانات تجريبية. الأسماء والتواريخ وأرقام المرجع للتوضيح، ومواعيد المنح ليست المواعيد الحقيقية للجهات المانحة.'],
+['home','Home','الرئيسية'],['scholarships','Scholarships','المنح'],['reviews','My reviews','مراجعاتي'],['mentors','Mentors','المرشدون'],['tasks','Tasks','المهام'],['messages','Messages','الرسائل'],['library','Library','المكتبة'],['sessions','Sessions','الجلسات'],['focus','Sudan Focus','برنامج السودان'],['news','News & FAQs','الأخبار والأسئلة'],['contact','Contact us','تواصل معنا'],['profile','Profile','الملف الشخصي'],['queue','Review queue','طلبات المراجعة'],['cms','Content','المحتوى'],['approvals','Mentor approvals','اعتماد المرشدين'],['inbox','Contact inbox','صندوق التواصل'],['config','Settings','الإعدادات'],['more','More','المزيد'],['mentees','Mentees & tasks','المسترشدون والمهام'],
+['submitted','Submitted','مرفوع'],['ok','Ready','جاهز'],['fix','Needs correction','يحتاج تصحيح'],['revised','Revised, awaiting check','معدّل، في انتظار المراجعة'],['s_in','In review','قيد المراجعة'],['s_fix','Corrections requested','مطلوب تصحيحات'],['s_ready','Ready to submit','جاهز للتقديم'],
+['search','Search','بحث'],['deadline','Deadline','آخر موعد'],['daysleft','days left','يوم متبقي'],['reqreview','Request document review','اطلب مراجعة المستندات'],['docsreq','Documents usually required','المستندات المطلوبة عادة'],['direct','You apply on the provider\'s own site. We help you get your documents ready.','التقديم بيكون في موقع الجهة المانحة. نحن بنساعدك تجهّز مستنداتك.'],['provlink','Provider\'s application page','صفحة التقديم عند الجهة المانحة'],
+['uploadrev','Upload revision','ارفع النسخة المعدّلة'],['history','History','السجل'],['good','Looks good','سليم'],['save','Save','حفظ'],['markready','Mark documents ready','اعتماد المستندات كجاهزة'],['guidance','Scholarship guidance','إرشادات المنحة'],
+['suggested','Suggested for you','مقترحون ليك'],['askm','Ask to be mentored','اطلب الإرشاد'],['requested','Requested','تم الطلب'],['due','Due','التسليم'],['submitwork','Submit work','سلّم العمل'],['accept','Accept','قبول'],['changes','Request changes','اطلب تعديلات'],['assign','Assign task','إسناد مهمة'],
+['saveoff','Save offline','حفظ للاستخدام بدون نت'],['offline','Available offline','متاح بدون نت'],['lite','Data-light','خفيف البيانات'],['quality','Quality','الجودة'],['audio','Audio only','صوت فقط'],['transcript','Transcript','النص المكتوب'],['live','Live now','مباشر الآن'],['watch','Watch','شاهد'],['recordings','Recordings','التسجيلات'],
+['newsT','News','الأخبار'],['faqT','FAQs','الأسئلة الشائعة'],['received','Message received','استلمنا رسالتك'],['yourmsgs','Your messages','رسائلك'],['reply','Reply','رد'],['publish','Publish','نشر'],['showweb','Show on website','عرض في الموقع'],['showapp','Show on app','عرض في التطبيق'],['edit','Edit','تعديل'],['newitem','New item','عنصر جديد'],['approve','Approve','اعتماد'],['reject','Reject','رفض'],
+['chathi','Hi! Ask me about scholarships, documents, mentors, sessions or anything published on the platform.','أهلاً! اسألني عن المنح أو المستندات أو المرشدين أو الجلسات أو أي محتوى منشور في المنصة.'],['noans','I couldn\'t find an answer in our published content.','ما لقيت إجابة في المحتوى المنشور.'],['human','Talk to a person','كلّم زول من الفريق'],['notifs','Notifications','الإشعارات'],['welcome','Welcome back','أهلاً بعودتك'],['webonly','The content management system is available on the website only (F9).','نظام إدارة المحتوى متاح في الموقع فقط.'],['open','Open','فتح'],['back','Back','رجوع'],['all','All','الكل'],['landing','Home','الرئيسية'],['signin','Sign in','تسجيل الدخول'],['create','Create a free account','أنشئ حساب مجاني'],
+['lh1','Get your scholarship documents ready, with people who have done it','جهّز مستندات منحتك مع ناس جرّبوا الطريق قبلك'],
+['lh2','Share the Knowledge Sudan helps Sudanese students find scholarships, get every document reviewed, and learn from mentors. Built for slow and costly connections, in English and Sudanese Arabic.','شارك المعرفة السودان بتساعد الطلاب السودانيين يلقوا المنح، ويراجعوا كل مستنداتهم، ويتعلموا من مرشدين. مصممة للنت الضعيف والغالي، بالإنجليزي والعربي السوداني.'],
+['lfree','Free for students. Your profile and documents stay private.','مجاني للطلاب. ملفك ومستنداتك بتفضل خاصة.'],
+['loffer','What you can do here','الحاجات البتقدر تعملها هنا'],['lhow','How document review works','كيف تشتغل مراجعة المستندات'],['lopen','Open scholarships','منح متاحة'],['lqs','Common questions','أسئلة شائعة'],
+['signout','Sign out','تسجيل الخروج'],['email','Email','البريد الإلكتروني'],['password','Password','كلمة المرور'],['fullname','Full name','الاسم الكامل'],['nationality','Nationality','الجنسية'],['needacc','Sign in or create an account to do this.','سجّل دخول أو أنشئ حساب عشان تعمل دا.']
+];
+const T={};D.forEach(([k,e,a])=>T[k]={en:e,ar:a});
+const S={role:'visitor',lang:'en',mode:'web',view:'landing',sel:null,tab:'news',lib:'all',sf:'all',q:'',fq:'',mq:'',
+ qual:'auto',audio:false,tx:false,pend:{},chatLive:false,
+ user:{name:'Sara A.',disp:'Sara',vis:'private',interests:['Public health','Data science'],elig:'none'},
+ set:{other:false,wa:true,tg:false,hours:'Sun–Thu, 10:00–16:00'},
+ notes:[{to:'student',t:'Dr. Hiba asked for a change to your personal statement',v:'review',id:'R-1042',n:1},{to:'student',t:'New task from Dr. Hiba: Shortlist three master\'s programmes',v:'tasks',n:1},{to:'reviewer',t:'New review request R-1055 (Mastercard Foundation)',v:'queue',n:1},{to:'mentor',t:'Musab T. submitted work on "Draft your CV"',v:'tasks',n:1},{to:'admin',t:'2 mentors are waiting for approval',v:'approvals',n:1},{to:'admin',t:'New contact message C-315',v:'inbox',n:1}],
+ sch:[
+  {id:'chev',name:'Chevening Scholarship',prov:'UK Government',where:'United Kingdom',lvl:"Master's",dl:'2027-02-10',link:'https://www.chevening.org/scholarships/',docs:['CV','Personal statement','Two reference letters','Academic transcript'],d:'One-year master\'s degree at any UK university, fully funded, for future leaders with at least two years of work experience.',g:'Essays are judged on leadership, networking and career plan. Keep each under 500 words, use specific examples, and translate transcripts with a certified English copy.'},
+  {id:'daad',name:'DAAD EPOS development-related master\'s',prov:'DAAD',where:'Germany',lvl:"Master's",dl:'2027-01-20',link:'https://www.daad.de/en/',docs:['Europass CV','Motivation letter','Reference letter','Transcript','Proof of work experience'],d:'Postgraduate courses with relevance to developing countries, for professionals with two years of experience.',g:'The motivation letter must link the course to your work and to Sudan. Work experience letters need dates and an employer stamp.'},
+  {id:'mcf',name:'Mastercard Foundation Scholars Program',prov:'Mastercard Foundation partners',where:'Several countries',lvl:'Undergraduate',dl:'2027-03-01',link:'https://mastercardfdn.org/',docs:['Personal essay','Transcript','Recommendation letter','Financial need statement'],d:'Full scholarships for young Africans with academic talent and limited financial means.',g:'Show community commitment. The financial need statement must be factual and consistent with your essay.'},
+  {id:'tb',name:'Türkiye Scholarships',prov:'Türkiye Burslari',where:'Türkiye',lvl:'PhD',dl:'2027-02-20',link:'https://www.turkiyeburslari.gov.tr/',docs:['Statement of intent','Research proposal','Transcript','Reference letter'],d:'Government scholarships covering tuition, stipend, housing and a Turkish language year.',g:'The research proposal should be 2 to 3 pages with a clear question, method and timeline.'},
+  {id:'sfp',name:'Sudan Focus Research Fellowship',prov:'Sudan Focus Programme',where:'Several countries',lvl:'PhD',dl:'2027-01-31',link:'',focus:true,docs:['CV','Research proposal','Proof of eligibility'],d:'Fellowship places reserved for Sudanese researchers through the Sudan Focus Programme.',g:'Only eligible Sudanese students can request a review. The proposal must address a question relevant to Sudan.'}],
+ reqs:[
+  {id:'R-1042',sch:'chev',stu:'Sara A.',rev:'Dr. Hiba O.',ready:false,docs:[{n:'CV',st:'ok',v:2},{n:'Personal statement',st:'fix',v:1,note:'Cut to under 500 words and add one example where you led a team.'},{n:'Two reference letters',st:'ok',v:1},{n:'Academic transcript',st:'revised',v:2,note:'Add the certified English translation.'}],hist:[['3 Dec','Sara uploaded 4 documents'],['4 Dec','Dr. Hiba requested 3 corrections'],['5 Dec','Sara uploaded revised CV and transcript'],['5 Dec','Dr. Hiba marked the CV ready']]},
+  {id:'R-1051',sch:'daad',stu:'Omer K.',rev:'Dr. Hiba O.',ready:false,docs:[{n:'Europass CV',st:'submitted',v:1},{n:'Motivation letter',st:'submitted',v:1},{n:'Reference letter',st:'submitted',v:1},{n:'Transcript',st:'submitted',v:1},{n:'Proof of work experience',st:'submitted',v:1}],hist:[['6 Dec','Omer uploaded 5 documents']]},
+  {id:'R-1055',sch:'mcf',stu:'Amna M.',rev:'Unassigned',ready:false,docs:[{n:'Personal essay',st:'submitted',v:1},{n:'Transcript',st:'submitted',v:1},{n:'Recommendation letter',st:'submitted',v:1},{n:'Financial need statement',st:'submitted',v:1}],hist:[['7 Dec','Amna uploaded 4 documents']]}],
+ mentors:[
+  {id:'m1',n:'Dr. Hiba Osman',f:'Public health',tags:['Public health','Epidemiology','Research'],bio:'Epidemiologist and former scholarship holder. Mentors on research careers in health.',ok:true},
+  {id:'m2',n:'Khalid Ibrahim',f:'Data science',tags:['Data science','Software','Machine learning'],bio:'Data engineer. Helps with technical master\'s applications and portfolios.',ok:true},
+  {id:'m3',n:'Rania Abdelrahman',f:'Civil engineering',tags:['Engineering','Water','Infrastructure'],bio:'Water engineer working on rebuilding infrastructure.',ok:true},
+  {id:'m4',n:'Yousif Hassan',f:'Economics',tags:['Economics','Policy','Public health'],bio:'Development economist; reviews research proposals.',ok:true},
+  {id:'m5',n:'Mai Elnour',f:'Law',tags:['Law','Human rights'],bio:'Lawyer specialising in human rights.',ok:false,creds:['LLM certificate.pdf','Bar membership.pdf']},
+  {id:'m6',n:'Tarig Babiker',f:'Medicine',tags:['Medicine','Public health'],bio:'Physician and medical educator.',ok:false,creds:['Medical licence.pdf','Teaching record.pdf']}],
+ asked:{},
+ tasks:[
+  {id:1,who:'Sara A.',t:'Draft a 300-word research interest summary',d:'Pick one health problem in Sudan you want to study and explain why.',due:'2026-12-12',st:'changes',sub:'I want to study maternal health services in Darfur...',fb:'Good start. Name the data you would use.'},
+  {id:2,who:'Sara A.',t:'Shortlist three master\'s programmes',d:'Compare entry requirements, cost and deadlines in a short table.',due:'2026-12-19',st:'assigned'},
+  {id:3,who:'Sara A.',t:'Watch the CV workshop recording',d:'Then update your CV using the checklist at the end.',due:'2026-12-02',st:'accepted',fb:'Your CV is much clearer now.'},
+  {id:4,who:'Musab T.',t:'Draft your CV',d:'Use the one-page template from the library.',due:'2026-12-08',st:'submitted',sub:'musab_cv_v1.pdf, attached. I was unsure how to list volunteer work.'}],
+ threads:[
+  {id:'t1',w:'Dr. Hiba Osman',r:'Mentor',m:[['them','Hi Sara, I left feedback on your research summary.'],['me','Thank you! I will add the data sources tonight.'],['them','Great. Use the WHO country data as a start.']]},
+  {id:'t2',w:'Review team',r:'Reviewer',m:[['them','Your personal statement needs one more change. See the note in your review.'],['me','Understood, I\'ll upload it tomorrow.']]},
+  {id:'t3',w:'Khalid Ibrahim',r:'Mentor',m:[['me','Hello, do you take mentees for health data projects?'],['them','Yes, send me a request from the mentor directory.']]}],
+ res:[
+  {id:1,t:'Writing a strong personal statement',ty:'Guide',full:'2.4 MB PDF',lite:'0.3 MB summary',off:true},
+  {id:2,t:'CV workshop slides',ty:'Slides',full:'6.1 MB',lite:'0.8 MB text version',off:false},
+  {id:3,t:'IELTS speaking practice',ty:'Video',full:'180 MB',lite:'14 MB audio',off:false},
+  {id:4,t:'How to ask for a reference letter',ty:'Guide',full:'1.1 MB PDF',lite:'0.1 MB',off:false},
+  {id:5,t:'Research proposal outline',ty:'Template',full:'0.2 MB DOCX',lite:'',off:true},
+  {id:6,t:'Funding your studies abroad',ty:'Video',full:'240 MB',lite:'18 MB audio',off:false}],
+ sess:[
+  {id:1,t:'Q&A: preparing for Chevening interviews',h:'Dr. Hiba Osman',live:true,when:'Today 19:00'},
+  {id:2,t:'CV workshop',h:'Khalid Ibrahim',dur:'58 min'},
+  {id:3,t:'Writing research proposals',h:'Yousif Hassan',dur:'1 h 12 min'},
+  {id:4,t:'Sudan Focus Programme information session',h:'Programme team',dur:'40 min',focus:true}],
+ news:[
+  {d:'5 Dec 2026',t:'Document review now open for DAAD EPOS applicants',a:'فتح مراجعة المستندات لمتقدمي منحة DAAD EPOS',b:'Students can now request a review for DAAD EPOS courses. Upload early: reviewers give first feedback within about five working days.'},
+  {d:'1 Dec 2026',t:'New mentors in engineering and economics',a:'مرشدون جدد في الهندسة والاقتصاد',b:'Two new approved mentors joined the directory this week.'},
+  {d:'24 Nov 2026',t:'Sudan Focus information session recording is online',a:'تسجيل جلسة تعريف برنامج السودان متاح الآن',b:'Watch it in Sessions, with audio-only and transcript options for slow connections.'}],
+ faqs:[
+  ['Accounts','Is my profile public?','No. Profiles are private by default and you choose what to show. You can use a display name.'],
+  ['Accounts','Can students from other countries join?','The platform is for Sudanese students first. The team decides whether other nationalities can register.'],
+  ['Document review','Does the platform submit my application?','No. You apply on the provider\'s site. We review your documents until they are ready.'],
+  ['Document review','How long does a review take?','First feedback usually arrives within about five working days. Each revision is checked again.'],
+  ['Mentorship','How are mentors matched?','We suggest mentors whose field matches your interests. You can also search the directory.'],
+  ['Data and offline','How do I use the app offline?','Tap Save offline on any library item. It stays inside the app and is marked as available offline.'],
+  ['Data and offline','How can I save data when watching sessions?','Choose a lower quality, audio only or read the transcript.']],
+ inbox:[
+  {id:'C-311',from:'Sara A.',topic:'Document review',m:'How long does a review usually take?',rep:'Most reviews get first feedback within five working days.',st:'Replied'},
+  {id:'C-315',from:'Visitor without an account',topic:'Partnership',m:'Our university would like to share scholarship listings with you. Who should we talk to?',rep:'',st:'New'}],
+ content:[
+  {id:1,t:'Chevening Scholarship',a:'منحة تشيفنينغ',ty:'Scholarship',web:true,app:true,lite:true},
+  {id:2,t:'Writing a strong personal statement',a:'كتابة خطاب شخصي قوي',ty:'Resource',web:true,app:true,lite:true},
+  {id:3,t:'CV workshop',a:'ورشة السيرة الذاتية',ty:'Session video',web:true,app:true,lite:true},
+  {id:4,t:'Sudan Focus Programme overview',a:'نبذة عن برنامج السودان',ty:'Programme page',web:true,app:true,lite:false},
+  {id:5,t:'Document review now open for DAAD EPOS',a:'فتح مراجعة المستندات لمنحة DAAD',ty:'News',web:true,app:true,lite:false},
+  {id:6,t:'How long does a review take?',a:'كم تستغرق المراجعة؟',ty:'FAQ',web:true,app:false,lite:false}]
+};
+const NAV={visitor:['landing','scholarships','library','sessions','focus','news','contact','signin'],student:['home','scholarships','reviews','mentors','tasks','messages','library','sessions','focus','news','contact','profile'],reviewer:['queue','messages','news','profile'],mentor:['mentees','messages','library','sessions','news','profile'],admin:['cms','approvals','queue','inbox','messages','config']};
+const IC={landing:'M3 11l9-7 9 7v9h-6v-6H9v6H3z',signin:'M10 17l5-5-5-5M15 12H3M14 4h6v16h-6',home:'M3 11l9-7 9 7v9h-6v-6H9v6H3z',scholarships:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',reviews:'M6 3h9l4 4v14H6zM9 12h7M9 16h7',mentors:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-4 3-6 6-6s6 2 6 6M17 11a3 3 0 1 0 0-6M22 20c0-3-2-5-4-6',tasks:'M4 6h16M4 12h16M4 18h10',messages:'M4 5h16v11H9l-5 4z',library:'M5 4h5v16H5zM13 4h6v16h-6z',sessions:'M3 6h18v12H3zM10 9v6l5-3z',focus:'M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z',news:'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7',contact:'M3 6h18v12H3zM3 6l9 7 9-7',profile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',queue:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',cms:'M4 4h16v16H4zM4 9h16M9 9v11',approvals:'M5 12l4 4 10-10',inbox:'M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5',config:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12l2-1-1-3-2 .5-1.5-1.5.5-2-3-1-1 2h-2l-1-2-3 1 .5 2L6 8.5 4 8l-1 3 2 1v0l-2 1 1 3 2-.5 1.5 1.5-.5 2 3 1 1-2h2l1 2 3-1-.5-2 1.5-1.5 2 .5 1-3z',mentees:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-4 3-6 6-6s6 2 6 6M15 8h6M15 12h6M15 16h4',more:'M5 12h.01M12 12h.01M19 12h.01'};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=k=>(T[k]?T[k][S.lang]||T[k].en:k);
+const ico=k=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${IC[k]||IC.more}"/></svg>`;
+const sch=id=>S.sch.find(x=>x.id===id);
+const today=new Date(2026,11,7);
+const days=d=>{const [y,m,dd]=d.split('-').map(Number);return Math.round((new Date(y,m-1,dd)-today)/864e5)};
+const fmt=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(S.lang==='ar'?'ar':'en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const now=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const rstat=r=>r.ready?'s_ready':r.docs.some(d=>d.st==='fix')?'s_fix':'s_in';
+const chipFor=k=>`<span class="chip ${{ok:'ok',s_ready:'ok',fix:'fix',s_fix:'fix',revised:'rev',s_in:'rev'}[k]||''}">${t(k)}</span>`;
+const toast=m=>{const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)};
+const note=(to,txt,v,id)=>{S.notes.unshift({to,t:txt,v,id,n:1});bell()};
+const vid=(label,live)=>`<div class="vid">${S.audio?`<div class="aud">${t('audio')} · ${esc(label)}</div>`:`<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b26b"/><stop offset="1" stop-color="#f3e3c3"/></linearGradient><linearGradient id="nl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f4c81"/><stop offset="1" stop-color="#1d6fb3"/></linearGradient></defs><rect width="320" height="180" fill="url(#sk)"/><circle cx="230" cy="70" r="26" fill="#fff6e0"/><path d="M0 120 Q80 100 160 118 T320 112 V180 H0z" fill="#d9b77e"/><path d="M0 140 Q90 122 170 142 T320 136 V180 H0z" fill="url(#nl)"/><path d="M20 150 q20-6 40 0 M120 160 q20-6 40 0 M230 152 q20-6 40 0" stroke="#ffffff88" stroke-width="2" fill="none"/><path d="M60 118 v-30 M60 92 q-14-4-18 4 M60 92 q14-6 18 2 M60 98 q-10 0-14 8 M60 98 q10-2 14 6" stroke="#2c5e2e" stroke-width="3" fill="none"/></svg>`}${live?`<span class="tag">${t('live')}</span>`:''}<button class="play" aria-label="Play">▶</button></div>`;
+
+function head(title,sub,act){return `<div class="row" style="align-items:flex-start;margin-bottom:12px"><div style="flex:1 1 300px"><h1>${title}</h1>${sub?`<p class="muted">${sub}</p>`:''}</div>${act||''}</div>`}
+function back(v){return `<button class="lnk" data-go="${v}">← ${t('back')}</button>`}
+
+const V={
+home(){const r=S.reqs.find(x=>x.stu===S.user.name&&!x.ready);const tk=S.tasks.filter(x=>x.who===S.user.name&&x.st!=='accepted');const up=[...S.sch].filter(s=>days(s.dl)>0).sort((a,b)=>a.dl.localeCompare(b.dl)).slice(0,3);
+ return `<div class="hero"><div><h1>${t('welcome')}, ${esc(S.user.disp)}</h1><p>${r?`Your ${esc(sch(r.sch).name)} documents: <b>${r.docs.filter(d=>d.st==='fix').length} correction needed</b>, ${r.docs.filter(d=>d.st==='ok').length} of ${r.docs.length} ready.`:'No open reviews.'}</p><div class="row">${r?`<button class="btn" data-go="review" data-id="${r.id}">${t('open')} ${r.id}</button>`:''}<button class="btn alt" data-go="scholarships">${t('scholarships')}</button></div></div>${r?stepper(r,true):''}</div>
+ <div class="grid">
+ <div class="card"><h2>${t('deadline')}s</h2><ul class="list">${up.map(s=>`<li><button class="lnk" data-go="sch" data-id="${s.id}">${esc(s.name)}</button><span class="sp chip sand">${days(s.dl)} ${t('daysleft')}</span></li>`).join('')}</ul></div>
+ <div class="card"><h2>${t('tasks')}</h2><ul class="list">${tk.map(k=>`<li><button class="lnk" data-go="task" data-id="${k.id}">${esc(k.t)}</button><span class="muted sp">${t('due')} ${fmt(k.due)}</span></li>`).join('')}</ul></div>
+ <div class="card"><h2>${t('live')}</h2><p><b>${esc(S.sess[0].t)}</b><br><span class="muted">${esc(S.sess[0].h)} · ${S.sess[0].when}</span></p><button class="btn red" data-go="session" data-id="1">${t('watch')}</button></div>
+ <div class="card"><h2>${t('newsT')}</h2>${S.news.slice(0,2).map(n=>`<p><span class="muted">${n.d}</span><br>${esc(S.lang==='ar'?n.a:n.t)}</p>`).join('')}<button class="lnk" data-go="news">${t('news')} →</button></div></div>`},
+scholarships(){const L=S.sch.filter(s=>(S.sf==='all'||(S.sf==='focus'?s.focus:s.lvl===S.sf))&&(s.name+s.where+s.prov).toLowerCase().includes(S.q.toLowerCase()));
+ return head(t('scholarships'),'Published by the Share the Knowledge Sudan team. Pick one to see its documents and request a review (F2.1–F2.3).')+
+ `<input type="search" id="q" placeholder="${t('search')}: name, country, provider" value="${esc(S.q)}" aria-label="${t('search')}"><div class="row" style="margin:10px 0 4px">${[['all',t('all')],["Master's","Master's"],['PhD','PhD'],['Undergraduate','Undergraduate'],['focus',t('focus')]].map(([k,l])=>`<button class="fbtn" data-sf="${k}" aria-pressed="${S.sf===k}">${l}</button>`).join('')}</div>
+ <ul class="list card" style="padding:4px 16px" id="slist">${L.map(s=>`<li><div style="flex:1 1 260px"><button class="lnk" data-go="sch" data-id="${s.id}">${esc(s.name)}</button><div class="muted">${esc(s.prov)} · ${esc(s.where)} · ${s.lvl}${s.focus?' · '+t('focus'):''}</div></div><span class="chip ${days(s.dl)<45?'fix':'sand'}">${days(s.dl)} ${t('daysleft')}</span></li>`).join('')||'<li class="muted">No scholarships match.</li>'}</ul>`},
+sch(){const s=sch(S.sel);const lock=s.focus&&S.user.elig!=='ok';
+ return back('scholarships')+head(esc(s.name),`${esc(s.prov)} · ${esc(s.where)} · ${s.lvl}`,`<span class="chip sand">${t('deadline')}: ${fmt(s.dl)}</span>`)+
+ `<div class="side"><div class="card"><p>${esc(s.d)}</p><h3>${t('docsreq')}</h3><ul>${s.docs.map(d=>`<li>${esc(d)}</li>`).join('')}</ul><p class="muted">${t('direct')}</p>${s.link?`<a href="${s.link}" target="_blank" rel="noopener">${t('provlink')} ↗</a>`:''}</div>
+ <div class="card">${S.role==='visitor'?`<h3>${t('reqreview')}</h3><p>${t('needacc')}</p><button class="btn" data-go="signin" data-id="new">${t('create')}</button> <button class="btn alt" data-go="signin" data-id="in">${t('signin')}</button>`:lock?`<div class="lock"><h3>${t('focus')} only</h3><p>Review support for this fellowship is for eligible Sudanese students (F1.5, F2.10).</p><button class="btn" data-go="focus">Confirm eligibility</button></div>`:`<h3>${t('reqreview')}</h3><p>A reviewer checks each document and marks what to change. You correct and re-upload until everything is ready.</p><button class="btn" data-go="request" data-id="${s.id}">${t('reqreview')}</button><p class="muted" style="margin-top:10px">Only you and your assigned reviewer can see your documents (F2.9).</p>`}<h3 style="margin-top:14px">${t('guidance')}</h3><p class="muted">${esc(s.g)}</p></div></div>`},
+request(){const s=sch(S.sel);return back('sch')+head(t('reqreview'),esc(s.name))+
+ `<form class="card" id="reqf">${s.docs.map((d,i)=>`<label class="fl" for="f${i}">${esc(d)}</label><input type="file" id="f${i}" style="min-height:44px">`).join('')}<label class="tog"><input type="checkbox" id="consent" required> I confirm these documents are mine and can be shared with my reviewer.</label><button class="btn">${t('submit')}</button><p class="muted" style="margin-top:8px">Files you don't choose are filled with sample names so the flow can be tried.</p></form>`},
+reviews(){const L=S.reqs.filter(r=>r.stu===S.user.name);return head(t('reviews'),'Status of every document review you requested (F2.6).')+
+ `<div class="card scroll"><table class="stack"><thead><tr><th>Ref.</th><th>${t('scholarships')}</th><th>Status</th><th>Ready</th></tr></thead><tbody>${L.map(r=>`<tr><td data-l="Ref."><button class="lnk" data-go="review" data-id="${r.id}">${r.id}</button></td><td data-l="${t('scholarships')}">${esc(sch(r.sch).name)}</td><td data-l="Status">${chipFor(rstat(r))}</td><td data-l="Ready">${r.docs.filter(d=>d.st==='ok').length}/${r.docs.length}</td></tr>`).join('')}</tbody></table></div>`},
+review(){const r=S.reqs.find(x=>x.id===S.sel);const s=sch(r.sch);const rv=S.role==='reviewer'||S.role==='admin';const all=r.docs.every(d=>d.st==='ok');
+ return back(rv?'queue':'reviews')+head(`${r.id} · ${esc(s.name)}`,`${rv?'Student: '+esc(r.stu)+' · ':''}Reviewer: ${esc(r.rev)}`,chipFor(rstat(r)))+stepper(r)+
+ `<div class="side" style="margin-top:12px"><div>${r.docs.map((d,i)=>`<div class="doc"><div class="row"><b>${esc(d.n)}</b><span class="muted">v${d.v}</span><span class="sp">${chipFor(d.st)}</span></div>${d.note&&d.st!=='ok'?`<div class="note">${esc(d.note)}</div>`:''}
+ ${!rv&&d.st==='fix'?`<div class="row" style="margin-top:8px"><button class="btn" data-act="upload" data-i="${i}">${t('uploadrev')}</button></div>`:''}
+ ${rv&&!r.ready&&d.st!=='ok'?(S.pend[i]?`<label class="fl" for="n${i}">What must change?</label><textarea id="n${i}">${esc(d.note||'')}</textarea><div class="row" style="margin-top:6px"><button class="btn red" data-act="savefix" data-i="${i}">${t('save')}</button><button class="btn alt" data-act="cancelfix" data-i="${i}">Cancel</button></div>`:`<div class="row" style="margin-top:8px"><button class="btn ok" data-act="good" data-i="${i}">${t('good')}</button><button class="btn alt" data-act="fix" data-i="${i}">${t('fix')}</button></div>`):''}</div>`).join('')}
+ ${rv&&!r.ready?`<button class="btn" data-act="ready" ${all?'':'disabled'}>${t('markready')}</button><p class="muted">Enabled when every document is marked good.</p>`:''}${r.ready?`<div class="card" style="border-color:var(--ok)"><b>All documents are ready.</b> ${rv?'The student has been notified.':'You can now apply on the provider\'s site.'} ${s.link?`<a href="${s.link}" target="_blank" rel="noopener">${t('provlink')} ↗</a>`:''}</div>`:''}</div>
+ <div>${rv?`<div class="card"><h3>${t('guidance')}</h3><p class="muted">${esc(s.g)}</p><h3>${t('docsreq')}</h3><ul>${s.docs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}<div class="card"><h3>${t('history')}</h3><ul class="hist">${r.hist.map(h=>`<li><span class="muted">${h[0]}</span><span>${esc(h[1])}</span></li>`).join('')}</ul></div></div></div>`},
+queue(){return head(t('queue'),'Requests assigned to you, newest first. Only assigned reviewers see a student\'s documents.')+
+ `<div class="card scroll"><table class="stack"><thead><tr><th>Ref.</th><th>Student</th><th>${t('scholarships')}</th><th>Reviewer</th><th>Status</th></tr></thead><tbody>${[...S.reqs].reverse().map(r=>`<tr><td data-l="Ref."><button class="lnk" data-go="review" data-id="${r.id}">${r.id}</button></td><td data-l="Student">${esc(r.stu)}</td><td data-l="${t('scholarships')}">${esc(sch(r.sch).name)}</td><td data-l="Reviewer">${S.role==='admin'&&r.rev==='Unassigned'?`<button class="btn alt" data-act="assign" data-id="${r.id}">Assign to Dr. Hiba O.</button>`:esc(r.rev)}</td><td data-l="Status">${chipFor(rstat(r))}</td></tr>`).join('')}</tbody></table></div>`+
+ (S.user.elig==='pending'?`<div class="card"><h3>Eligibility proof waiting</h3><p>Sara A. uploaded proof of Sudanese nationality for the Sudan Focus Programme (F1.5).</p><button class="btn ok" data-act="verify">Verify eligibility</button></div>`:'')},
+mentors(){const q=S.mq.toLowerCase();const ok=S.mentors.filter(m=>m.ok);const sc=m=>m.tags.filter(x=>S.user.interests.includes(x)).length;const sug=ok.filter(m=>sc(m)>0).sort((a,b)=>sc(b)-sc(a));const L=ok.filter(m=>(m.n+m.f+m.tags.join(' ')).toLowerCase().includes(q));
+ const card=m=>`<div class="card"><h3>${esc(m.n)}</h3><p class="muted">${esc(m.f)}</p><p>${esc(m.bio)}</p><div class="row" style="margin-bottom:10px">${m.tags.map(x=>`<span class="chip ${S.user.interests.includes(x)?'sand':''}">${esc(x)}</span>`).join('')}</div>${S.asked[m.id]?`<span class="chip rev">${t('requested')}</span>`:`<button class="btn" data-act="askm" data-id="${m.id}">${t('askm')}</button>`}</div>`;
+ return head(t('mentors'),'Only mentors approved by the team are listed (F3.3).')+`<h2>${t('suggested')}</h2><p class="muted">Matched on your interests: ${S.user.interests.map(esc).join(', ')} (F3.5)</p><div class="grid">${sug.map(card).join('')}</div><h2 style="margin-top:22px">All mentors</h2><input type="search" id="mq" placeholder="${t('search')} by area of interest" value="${esc(S.mq)}" aria-label="Search mentors"><div class="grid" style="margin-top:12px">${L.map(card).join('')||'<p class="muted">No mentors match.</p>'}</div>`},
+tasks(){const L=S.tasks.filter(k=>k.who===S.user.name);const lab={assigned:'To do',submitted:'Submitted',changes:'Changes requested',accepted:'Accepted'};const cl={assigned:'',submitted:'rev',changes:'fix',accepted:'ok'};
+ return head(t('tasks'),'Tasks from your mentors (F3.6–F3.9).')+`<ul class="list card" style="padding:4px 16px">${L.map(k=>`<li><div style="flex:1 1 260px"><button class="lnk" data-go="task" data-id="${k.id}">${esc(k.t)}</button><div class="muted">${t('due')} ${fmt(k.due)}</div></div><span class="chip ${cl[k.st]}">${lab[k.st]}</span></li>`).join('')}</ul>`},
+task(){const k=S.tasks.find(x=>x.id==S.sel);const me=S.role==='student';const lab={assigned:'To do',submitted:'Submitted',changes:'Changes requested',accepted:'Accepted'};
+ return back(me?'tasks':'mentees')+head(esc(k.t),`${me?'':esc(k.who)+' · '}${t('due')} ${fmt(k.due)}`,`<span class="chip">${lab[k.st]}</span>`)+`<div class="card"><p>${esc(k.d)}</p>${k.sub?`<h3>Submission</h3><p>${esc(k.sub)}</p>`:''}${k.fb?`<div class="doc"><b>Mentor feedback</b><p>${esc(k.fb)}</p></div>`:''}
+ ${me&&(k.st==='assigned'||k.st==='changes')?`<label class="fl" for="sub">Your work</label><textarea id="sub" placeholder="Write or paste your work"></textarea><label class="fl" for="subf">Attachment</label><input type="file" id="subf"><div style="margin-top:10px"><button class="btn" data-act="submitwork">${t('submitwork')}</button></div>`:''}
+ ${!me&&k.st==='submitted'?`<label class="fl" for="fb">Feedback</label><textarea id="fb"></textarea><div class="row" style="margin-top:10px"><button class="btn ok" data-act="taskacc">${t('accept')}</button><button class="btn alt" data-act="taskchg">${t('changes')}</button></div>`:''}</div>`},
+mentees(){const lab={assigned:'To do',submitted:'Submitted',changes:'Changes requested',accepted:'Accepted'};return head(t('mentees'),'Signed in as Dr. Hiba Osman, mentor.')+
+ `<div class="side"><div class="card"><h2>Tasks</h2><ul class="list">${S.tasks.map(k=>`<li><div style="flex:1 1 200px"><button class="lnk" data-go="task" data-id="${k.id}">${esc(k.t)}</button><div class="muted">${esc(k.who)} · ${t('due')} ${fmt(k.due)}</div></div><span class="chip ${k.st==='submitted'?'rev':''}">${lab[k.st]}</span></li>`).join('')}</ul></div>
+ <form class="card" id="assignf"><h2>${t('assign')}</h2><label class="fl" for="am">Mentee</label><select class="f" id="am"><option>Sara A.</option><option>Musab T.</option></select><label class="fl" for="at">Title</label><input type="text" id="at" required value="Prepare two interview answers"><label class="fl" for="ad">Description</label><textarea id="ad">Answer "Why this course?" and "Tell us about a time you led a team" in under 200 words each.</textarea><label class="fl" for="adue">${t('due')}</label><input type="date" id="adue" value="2026-12-21"><div style="margin-top:12px"><button class="btn">${t('assign')}</button></div></form></div>`},
+messages(){const adm=S.role==='admin';return head(t('messages'),adm?'Moderation view. Administrators can read and keep records of conversations (F4.1).':'All conversations stay here. Phone numbers are never shared (F4.1).')+
+ `<ul class="list card" style="padding:4px 16px">${S.threads.map(th=>`<li><div style="flex:1"><button class="lnk" data-go="thread" data-id="${th.id}">${esc(adm?'Sara A. ↔ '+th.w:th.w)}</button><div class="muted">${esc(th.m[th.m.length-1][1].slice(0,70))}</div></div><span class="chip">${th.r}</span></li>`).join('')}</ul>
+ <div class="card"><h3>Alerts outside the app</h3><p class="muted">WhatsApp ${S.set.wa?'on':'off'} · Telegram ${S.set.tg?'on':'off'}. They only carry alerts, never conversations (F4.3, F4.4).</p></div>`},
+thread(){const th=S.threads.find(x=>x.id===S.sel);return back('messages')+head(esc(th.w),th.r)+`<div class="card" id="tlog">${th.m.map(([w,x])=>`<div class="bub ${w==='me'?'me':''}">${esc(x)}</div>`).join('')}</div>${S.role==='admin'?'<p class="muted">Read-only moderation view.</p>':`<form id="msgf" class="row"><input type="text" id="msg" style="flex:1" aria-label="Message" placeholder="Write a message"><button class="btn">${t('send')}</button></form>`}`},
+library(){const app=S.mode==='app';const L=S.res.filter(r=>S.lib==='all'||(S.lib==='off'?r.off:r.ty===S.lib));
+ return head(t('library'),app?'Showing data-light versions where the team provided them (F5.4).':'Browse and view freely; downloading needs an account (F5.3).')+`<div class="row" style="margin-bottom:10px">${[['all',t('all')],['Guide','Guides'],['Video','Videos'],['Template','Templates'],['off',t('offline')]].map(([k,l])=>`<button class="fbtn" data-lib="${k}" aria-pressed="${S.lib===k}">${l}</button>`).join('')}</div>
+ <ul class="list card" style="padding:4px 16px">${L.map(r=>`<li><div style="flex:1 1 240px"><b>${esc(r.t)}</b><div class="muted">${r.ty} · ${app&&r.lite?`<span class="chip sand">${t('lite')}</span> ${r.lite} <s>${r.full}</s>`:r.full}</div></div>${r.off?`<span class="chip ok">✓ ${t('offline')}</span><button class="btn alt" data-act="dropsaved" data-id="${r.id}">Remove</button>`:`<button class="btn alt" data-act="off" data-id="${r.id}">${app?t('saveoff'):'Download'}</button>`}</li>`).join('')||'<li class="muted">Nothing here yet.</li>'}</ul><p class="muted">${app?'Saved items stay inside the app (F5.6).':''}</p>`},
+sessions(){const [l,...rest]=S.sess;return head(t('sessions'),'Recordings and live streams with low-data options (F6).')+`<div class="side"><div class="card"><h2>${t('live')}</h2>${vid(l.t,true)}<p style="margin-top:10px"><b>${esc(l.t)}</b><br><span class="muted">${esc(l.h)} · ${l.when}</span></p><button class="btn red" data-go="session" data-id="1">${t('watch')}</button></div>
+ <div class="card"><h2>${t('recordings')}</h2><ul class="list">${rest.map(s=>`<li><div style="flex:1"><button class="lnk" data-go="session" data-id="${s.id}">${esc(s.t)}</button><div class="muted">${esc(s.h)} · ${s.dur}</div></div></li>`).join('')}</ul></div></div>`},
+session(){const s=S.sess.find(x=>x.id==S.sel);const Q=[['auto','Auto (adapts to your connection)','varies'],['144','144p','about 60 MB per hour'],['240','240p','about 120 MB per hour'],['360','360p','about 250 MB per hour'],['720','720p','about 900 MB per hour']];const q=Q.find(x=>x[0]===S.qual);
+ return back('sessions')+head(esc(s.t),`${esc(s.h)} · ${s.live?s.when:s.dur}`)+`<div class="side"><div>${vid(s.t,s.live)}${S.tx?`<div class="tx" style="margin-top:10px"><p><b>00:00</b> Welcome everyone, and thank you for joining on a weekday evening.</p><p><b>00:42</b> Today we cover the three questions most interview panels ask.</p><p><b>02:15</b> First: why this course, and why now? Keep the answer specific to your work in Sudan.</p></div>`:''}</div>
+ <div class="card"><label class="fl" for="qual">${t('quality')}</label><select class="f" id="qual">${Q.map(x=>`<option value="${x[0]}" ${S.qual===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select><p class="muted">Data use: ${S.audio?'about 30 MB per hour (audio only)':q[2]}</p><label class="tog"><input type="checkbox" id="aud" ${S.audio?'checked':''}> ${t('audio')}</label><label class="tog"><input type="checkbox" id="txt" ${S.tx?'checked':''}> ${t('transcript')}</label></div></div>`},
+focus(){const e=S.role==='visitor'?'visitor':S.user.elig;if(e!=='ok')return head(t('focus'),'A dedicated programme for Sudanese students (F7).')+`<div class="card lock">${e==='visitor'?`<h2>Programme opportunities are for eligible Sudanese students</h2><p>${t('needacc')}</p><button class="btn" data-go="signin" data-id="new">${t('create')}</button>`:e==='pending'?`<h2>Proof received</h2><p>A reviewer will verify it. You'll get a notification when access opens.</p><p class="muted">Prototype: switch to Reviewer, open the review queue and verify it.</p>`:`<h2>Confirm your eligibility</h2><p>Programme review support and opportunities are for Sudanese students (F1.5). We only ask for what we need (F1.6).</p><form id="eligf" style="text-align:start;max-width:420px;margin:auto"><label class="fl" for="nat">Nationality</label><select class="f" id="nat"><option>Sudanese</option><option>Other</option></select><label class="fl" for="proof">Proof (method to be confirmed, Q2)</label><input type="file" id="proof"><div style="margin-top:12px"><button class="btn">${t('submit')}</button></div></form>`}</div><div class="card"><h3>Open to everyone</h3><p>General programme information and the recorded info session.</p><button class="btn alt" data-go="session" data-id="4">${t('watch')}</button></div>`;
+ return head(t('focus'),'You are verified for the programme.','<span class="chip ok">Verified</span>')+`<div class="side"><div class="card"><h2>About the programme</h2><p>The Sudan Focus Programme connects Sudanese students with reserved places, mentoring and review support. Programme video has the same low-data options as all sessions (F7.2).</p>${vid('Programme overview')}</div><div class="card"><h2>Programme opportunities</h2><ul class="list">${S.sch.filter(s=>s.focus).map(s=>`<li><button class="lnk" data-go="sch" data-id="${s.id}">${esc(s.name)}</button><span class="chip sand sp">${days(s.dl)} ${t('daysleft')}</span></li>`).join('')}</ul></div></div>`},
+news(){const q=S.fq.toLowerCase();const F=S.faqs.filter(f=>(f[1]+f[2]).toLowerCase().includes(q));const tops=[...new Set(F.map(f=>f[0]))];
+ return head(t('news'),'Published by the team in English and Sudanese Arabic (F10).')+`<div class="row" style="margin-bottom:12px"><button class="fbtn" data-tab="news" aria-pressed="${S.tab==='news'}">${t('newsT')}</button><button class="fbtn" data-tab="faq" aria-pressed="${S.tab==='faq'}">${t('faqT')}</button></div>`+
+ (S.tab==='news'?S.news.map(n=>`<article class="card"><span class="muted">${n.d}</span><h2>${esc(S.lang==='ar'?n.a:n.t)}</h2><p>${esc(n.b)}</p></article>`).join(''):`<input type="search" id="fq" placeholder="${t('search')} FAQs" value="${esc(S.fq)}" aria-label="Search FAQs"><div id="flist">${tops.map(tp=>`<h3 style="margin-top:16px">${tp}</h3>${F.filter(f=>f[0]===tp).map(f=>`<details class="card"><summary style="cursor:pointer;font-weight:600;min-height:28px">${esc(f[1])}</summary><p style="margin-top:8px">${esc(f[2])}</p></details>`).join('')}`).join('')||'<p class="muted">No questions match. Try the assistant or Contact us.</p>'}</div>`)},
+contact(){const mine=S.role==='visitor'?[]:S.inbox.filter(m=>m.from===S.user.name);return head(t('contact'),'Send a message to the Share the Knowledge Sudan team (F11).')+`<div class="side"><form class="card" id="contf">${S.role==='visitor'?`<label class="fl" for="cnm">${t('fullname')}</label><input type="text" id="cnm" required><label class="fl" for="cem">${t('email')}</label><input type="text" id="cem" inputmode="email" required><p class="muted">Messages from visitors without an account depend on open question Q8.</p>`:''}<label class="fl" for="ct">Topic</label><select class="f" id="ct"><option>Document review</option><option>Mentorship</option><option>Account</option><option>Partnership</option><option>Other</option></select><label class="fl" for="cm">Message</label><textarea id="cm" required></textarea><div style="margin-top:12px"><button class="btn">${t('send')}</button></div><p class="muted" style="margin-top:10px">Other contact details the team publishes appear here, for example: info@example.org (sample).</p></form>
+ <div class="card"><h2>${t('yourmsgs')}</h2>${S.role==='visitor'?`<p class="muted">Sign in to see replies inside the platform.</p>`:''}${mine.map(m=>`<div class="doc"><div class="row"><b>${m.id} · ${esc(m.topic)}</b><span class="chip ${m.rep?'ok':'rev'} sp">${m.rep?'Replied':'Received'}</span></div><p>${esc(m.m)}</p>${m.rep?`<div class="note" style="border-color:var(--ok)"><b>Team:</b> ${esc(m.rep)}</div>`:''}</div>`).join('')}</div></div>`},
+profile(){const rv=S.role==='reviewer';return head(t('profile'),'Profiles are private by default (F1.3).')+`<div class="side"><form class="card" id="proff"><label class="fl" for="dn">Display name</label><input type="text" id="dn" value="${esc(S.user.disp)}"><label class="fl" for="vis">Who can see my profile</label><select class="f" id="vis"><option value="private" ${S.user.vis==='private'?'selected':''}>Only me</option><option value="mentors" ${S.user.vis==='mentors'?'selected':''}>My mentors and reviewers</option></select><label class="fl" for="ints">Areas of interest (comma-separated)</label><input type="text" id="ints" value="${esc(S.user.interests.join(', '))}"><div style="margin-top:12px"><button class="btn">${t('save')}</button></div></form>
+ <div class="card"><h3>Security</h3><p>${rv||S.role==='admin'?'Two-factor authentication is required for your role (N2.3). <span class="chip ok">On</span>':'Use a strong password. One account works on the website and the app (F1.1).'}</p><button class="btn alt" data-act="signout">${t('signout')}</button>${S.role==='student'?`<h3>Become a mentor</h3><p class="muted">Upload credentials for your field. The team reviews them before you appear in the directory (F3.1–F3.2).</p><input type="file" aria-label="Credentials"><div style="margin-top:10px"><button class="btn alt" data-act="applym">Apply as mentor</button></div>`:''}</div></div>`},
+cms(){if(S.mode==='app')return `<div class="card lock"><h2>${t('cms')}</h2><p>${t('webonly')}</p></div>`;return head(t('cms'),'One place for scholarships, resources, sessions, programme pages, news and FAQs (F9).',`<button class="btn" data-act="newitem">${t('newitem')}</button>`)+
+ `<div class="card scroll"><table class="stack"><thead><tr><th>Item</th><th>Type</th><th>${t('showweb')}</th><th>${t('showapp')}</th><th>${t('lite')}</th><th></th></tr></thead><tbody>${S.content.map(c=>`<tr><td data-l="Item"><b>${esc(c.t)}</b><div class="muted" dir="rtl" style="text-align:start">${esc(c.a)}</div></td><td data-l="Type">${c.ty}</td><td data-l="${t('showweb')}"><input type="checkbox" data-cw="${c.id}" ${c.web?'checked':''} aria-label="${t('showweb')}"></td><td data-l="${t('showapp')}"><input type="checkbox" data-ca="${c.id}" ${c.app?'checked':''} aria-label="${t('showapp')}"></td><td data-l="${t('lite')}">${c.lite?'Yes':'—'}</td><td data-l=""><button class="btn alt" data-go="cmsedit" data-id="${c.id}">${t('edit')}</button></td></tr>`).join('')}</tbody></table></div>`},
+cmsedit(){const c=S.content.find(x=>x.id==S.sel)||{id:0,t:'',a:'',ty:'News',web:true,app:true,lite:false};return back('cms')+head(c.id?t('edit'):t('newitem'),'English and Arabic side by side; entered once, published to both channels (F9.3–F9.5).')+
+ `<form class="card" id="cmsf"><label class="fl" for="cty">Type</label><select class="f" id="cty">${['Scholarship','Resource','Session video','Programme page','News','FAQ'].map(x=>`<option ${c.ty===x?'selected':''}>${x}</option>`).join('')}</select><div class="side"><div><label class="fl" for="cen">English title</label><input type="text" id="cen" value="${esc(c.t)}" required><label class="fl" for="cbe">English text</label><textarea id="cbe">${c.id?'Full text of the item in English.':''}</textarea></div><div dir="rtl"><label class="fl" for="car">العنوان بالعربي</label><input type="text" id="car" value="${esc(c.a)}"><label class="fl" for="cba">النص بالعربي</label><textarea id="cba">${c.id?'النص الكامل للعنصر بالعربي.':''}</textarea></div></div>
+ <label class="fl" for="clite">Shorter, data-light version for the app</label><textarea id="clite" placeholder="Optional summary"></textarea><label class="tog"><input type="checkbox" id="cw" ${c.web?'checked':''}> ${t('showweb')}</label><label class="tog"><input type="checkbox" id="ca" ${c.app?'checked':''}> ${t('showapp')}</label><button class="btn">${t('publish')}</button></form>`},
+approvals(){const P=S.mentors.filter(m=>!m.ok);return head(t('approvals'),'Check credentials, then approve or reject. Only approved mentors appear in the directory (F3.2–F3.3).')+(P.length?P.map(m=>`<div class="card"><div class="row"><h3 style="margin:0">${esc(m.n)}</h3><span class="muted">${esc(m.f)}</span></div><p>${esc(m.bio)}</p><p class="muted">Documents: ${(m.creds||[]).map(esc).join(', ')}</p><div class="row"><button class="btn ok" data-act="approve" data-id="${m.id}">${t('approve')}</button><button class="btn alt" data-act="reject" data-id="${m.id}">${t('reject')}</button></div></div>`).join(''):'<div class="card muted">No mentors waiting.</div>')},
+inbox(){return head(t('inbox'),'Messages from Contact us. Replies go back to the sender (F11.2–F11.3).')+S.inbox.map((m,i)=>`<div class="card"><div class="row"><b>${m.id} · ${esc(m.topic)}</b><span class="muted">${esc(m.from)}</span><span class="chip ${m.rep?'ok':'fix'} sp">${m.rep?'Replied':'New'}</span></div><p>${esc(m.m)}</p>${m.rep?`<div class="note" style="border-color:var(--ok)">${esc(m.rep)}</div>`:`<label class="fl" for="r${i}">${t('reply')}</label><textarea id="r${i}"></textarea><div style="margin-top:8px"><button class="btn" data-act="reply" data-i="${i}">${t('send')} ${t('reply').toLowerCase()}</button></div>`}</div>`).join('')},
+config(){return head(t('config'),'Changed here without development work.')+`<div class="side"><div class="card"><h2>Registration</h2><label class="tog"><input type="checkbox" id="s_other" ${S.set.other?'checked':''}> Allow students of other nationalities to register (F1.4)</label><h2 style="margin-top:14px">Alert channels</h2><label class="tog"><input type="checkbox" id="s_wa" ${S.set.wa?'checked':''}> WhatsApp alerts</label><label class="tog"><input type="checkbox" id="s_tg" ${S.set.tg?'checked':''}> Telegram alerts</label><p class="muted">When both are off, only in-app notifications are sent (F4.3).</p></div>
+ <div class="card"><h2>Live chat</h2><label class="fl" for="s_h">Staffed hours (Q6)</label><input type="text" id="s_h" value="${esc(S.set.hours)}"><h2 style="margin-top:14px">Your data</h2><p class="muted">Scholarships, students, documents and review history live in a database owned by Share the Knowledge Sudan (F2.12).</p><button class="btn alt" data-act="export">Export all data</button></div></div>`}
+};
+function stepper(r,mini){const st=rstat(r);const k=r.ready?4:st==='s_fix'?3:r.docs.some(d=>d.st!=='submitted')?2:1;const L=['Uploaded','Reviewer checks','Corrections','Ready'];return `<div class="steps" style="${mini?'min-width:min(320px,100%)':''}">${L.map((l,i)=>`<div class="${i+1<k||r.ready?'done':i+1===k?(k===3?'now':'on'):''}">${l}</div>`).join('')}</div>`}
+
+function bell(){const n=S.notes.filter(x=>x.to===S.role&&x.n).length;$('#bcount').textContent=n;$('#bcount').style.display=n?'':'none'}
+function render(){document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';document.body.classList.toggle('app',S.mode==='app');document.body.classList.toggle('pub',S.role==='visitor');$('#bell').style.display=S.role==='visitor'?'none':'';
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));$('#lang').textContent=S.lang==='ar'?'English':'العربية';
+ $('#mWeb').setAttribute('aria-pressed',S.mode==='web');$('#mApp').setAttribute('aria-pressed',S.mode==='app');$('#role').value=S.role;
+ const nv=NAV[S.role];const cur=({sch:'scholarships',request:'scholarships',review:S.role==='student'?'reviews':'queue',task:S.role==='student'?'tasks':'mentees',thread:'messages',session:'sessions',cmsedit:'cms'})[S.view]||S.view;
+ $('#nav').innerHTML=nv.map(v=>`<button data-go="${v}" aria-current="${cur===v}">${ico(v)}${t(v)}</button>`).join('');
+ const tb=nv.slice(0,4).concat(nv.length>4?['more']:nv.slice(4,5));$('#tabs').style.gridTemplateColumns=`repeat(${tb.length},1fr)`;
+ $('#tabs').innerHTML=tb.map(v=>`<button data-go="${v}" aria-current="${cur===v||(v==='more'&&!tb.includes(cur))}">${ico(v)}${t(v)}</button>`).join('');
+ $('#atitle').textContent=t(cur);
+ $('#main').innerHTML=(V[S.view]||V[nv[0]])();$('#main').scrollTop=0;bell()}
+const FE=[['reviews','scholarships','Scholarship document review','مراجعة مستندات المنح','Pick a scholarship, upload your documents, and a reviewer marks every change until they are ready.','اختار منحة وارفع مستنداتك، والمراجع بيحدد كل تعديل لحدي ما تكون جاهزة.'],
+['mentors','signin','Mentors in your field','مرشدون في مجالك','Approved mentors set tasks, give feedback and talk with you in private messages.','مرشدون معتمدون بيدوك مهام وملاحظات وبيتواصلوا معاك برسائل خاصة.'],
+['library','library','Library that works offline','مكتبة بتشتغل بدون نت','Guides, templates and videos, with data-light versions you can save in the app.','أدلة ونماذج وفيديوهات، بنسخ خفيفة تقدر تحفظها في التطبيق.'],
+['sessions','sessions','Live and recorded sessions','جلسات مباشرة ومسجلة','Choose the video quality, listen to audio only, or read the transcript.','اختار جودة الفيديو، أو اسمع الصوت بس، أو اقرأ النص.'],
+['focus','focus','Sudan Focus Programme','برنامج السودان','Reserved opportunities and support for eligible Sudanese students.','فرص ودعم مخصص للطلاب السودانيين المؤهلين.'],
+['messages','news','Ask anytime','اسأل في أي وقت','The assistant answers from our published content day and night, and hands you to a person when it cannot.','المساعد بيجاوب من محتوانا المنشور ليل ونهار، وبيحوّلك لزول من الفريق لو ما لقى إجابة.']];
+const HOW=[['Choose a scholarship','اختار منحة','See its required documents and deadline.','شوف المستندات المطلوبة وآخر موعد.'],['Upload your documents','ارفع مستنداتك','Only you and your reviewer can see them.','بس إنت والمراجع بتقدروا تشوفوها.'],['Correct what is marked','صحّح المطلوب','The reviewer says exactly what to change.','المراجع بيقول ليك بالضبط شنو تعدّل.'],['Apply with confidence','قدّم وإنت واثق','You apply on the provider site yourself.','بتقدّم براك في موقع الجهة المانحة.']];
+const L2=(e,a)=>S.lang==='ar'?a:e;
+const SCENE=`<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="lsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f29e4c"/><stop offset="1" stop-color="#f7dcae"/></linearGradient><linearGradient id="lnl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f4c81"/><stop offset="1" stop-color="#2a7fc4"/></linearGradient></defs><rect width="400" height="300" fill="url(#lsk)"/><circle cx="290" cy="110" r="44" fill="#fff4dc"/><path d="M0 190 Q100 165 200 186 T400 178 V300 H0z" fill="#d6ae6e"/><path d="M0 214 Q110 192 210 218 T400 208 V300 H0z" fill="url(#lnl)"/><g stroke="#ffffff80" stroke-width="2.5" fill="none"><path d="M30 236q24-7 48 0"/><path d="M160 252q24-7 48 0"/><path d="M290 240q24-7 48 0"/></g><g stroke="#2c5e2e" stroke-width="4" fill="none" stroke-linecap="round"><path d="M70 190v-60"/><path d="M70 134q-24-8-32 8M70 134q24-10 32 4M70 142q-18 0-26 14M70 142q18-2 26 12"/><path d="M350 182v-44"/><path d="M350 142q-18-6-24 6M350 142q18-8 24 3"/></g><g transform="translate(150 118)"><rect x="0" y="52" width="110" height="16" rx="3" fill="#c8102e"/><rect x="8" y="36" width="96" height="16" rx="3" fill="#0f4c81"/><rect x="0" y="20" width="104" height="16" rx="3" fill="#fff"/><path d="M8 20h88" stroke="#e6d3ad" stroke-width="3"/><path d="M52 -6l40 14-40 14-40-14z" fill="#14202c"/><path d="M26 14v10q26 10 52 0V14" fill="#14202c"/><path d="M88 10v20" stroke="#c8102e" stroke-width="3"/><circle cx="88" cy="32" r="4" fill="#c8102e"/><path d="M-6 68h122" stroke="#00000030" stroke-width="5"/></g></svg>`;
+V.landing=()=>{const up=[...S.sch].filter(s=>!s.focus).sort((a,b)=>a.dl.localeCompare(b.dl)).slice(0,3);return `<section class="lhero"><div class="ltext"><h1>${t('lh1')}</h1><p class="lsub">${t('lh2')}</p><div class="row"><button class="btn red" data-go="signin" data-id="new">${t('create')}</button><button class="btn alt" data-go="signin" data-id="in">${t('signin')}</button></div><p style="margin-top:12px;font-size:14px">${t('lfree')}</p></div><div class="lpic">${SCENE}</div></section>
+<h2>${t('loffer')}</h2><div class="grid" style="margin-bottom:22px">${FE.map(f=>`<div class="card feat"><h3>${ico(f[0])}${L2(f[2],f[3])}</h3><p>${L2(f[4],f[5])}</p><button class="lnk" data-go="${f[1]}" ${f[1]==='signin'?'data-id="new"':''}>${t('open')} →</button></div>`).join('')}</div>
+<div class="card"><h2>${t('lhow')}</h2><div class="how">${HOW.map(h=>`<div><b>${L2(h[0],h[1])}</b><p class="muted" style="margin:4px 0 0">${L2(h[2],h[3])}</p></div>`).join('')}</div></div>
+<div class="side"><div class="card"><h2>${t('lopen')}</h2><ul class="list">${up.map(s=>`<li><div style="flex:1 1 200px"><button class="lnk" data-go="sch" data-id="${s.id}">${esc(s.name)}</button><div class="muted">${esc(s.where)} · ${s.lvl}</div></div><span class="chip sand">${days(s.dl)} ${t('daysleft')}</span></li>`).join('')}</ul><button class="lnk" data-go="scholarships">${t('scholarships')} →</button></div>
+<div class="card"><h2>${t('newsT')}</h2>${S.news.map(n=>`<p><span class="muted">${n.d}</span><br><b>${esc(S.lang==='ar'?n.a:n.t)}</b></p>`).join('')}<button class="lnk" data-go="news">${t('news')} →</button></div></div>
+<div class="card"><h2>${t('lqs')}</h2>${S.faqs.slice(0,3).map(f=>`<details style="border-bottom:1px solid var(--line);padding:10px 0"><summary style="cursor:pointer;font-weight:600">${esc(f[1])}</summary><p style="margin-top:6px">${esc(f[2])}</p></details>`).join('')}</div>
+<footer class="lfoot"><div><b>${t('brand')}</b><p style="margin-top:6px;opacity:.85">${t('lfree')}</p></div><div>${['scholarships','library','sessions','news','contact'].map(v=>`<button class="lnk" data-go="${v}" style="display:block">${t(v)}</button>`).join('')}</div><div><p>info@example.org (sample)</p><button class="btn" style="background:#fff;color:#0f4c81" data-go="signin" data-id="new">${t('create')}</button></div></footer>`};
+V.signin=()=>{const nw=S.sel==='new';return `<div style="max-width:460px;margin:10px auto"><div class="row" style="margin-bottom:12px"><button class="fbtn" data-go="signin" data-id="in" aria-pressed="${!nw}">${t('signin')}</button><button class="fbtn" data-go="signin" data-id="new" aria-pressed="${nw}">${t('create')}</button></div>
+<form class="card" id="${nw?'regf':'logf'}"><h1>${nw?t('create'):t('signin')}</h1>${nw?`<label class="fl" for="rn">${t('fullname')}</label><input type="text" id="rn" required value="Sara Ahmed"><p class="muted">You can choose a display name later. Profiles are private by default.</p>`:''}<label class="fl" for="le">${t('email')}</label><input type="text" id="le" inputmode="email" required value="sara@example.org"><label class="fl" for="lp">${t('password')}</label><input type="password" id="lp" required value="correct-horse-42" style="width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px">${nw?`<label class="fl" for="rnat">${t('nationality')}</label><select class="f" id="rnat"><option>Sudanese</option><option>Other</option></select><p class="muted">The platform is for Sudanese students first. The team decides whether other nationalities can register (F1.4).</p><p id="rerr" style="color:var(--red)"></p>`:'<p class="muted">One account for the website and the app (F1.1). Reviewers and administrators also confirm a two-factor code (N2.3).</p>'}<button class="btn" style="width:100%;margin-top:8px">${nw?t('create'):t('signin')}</button></form><p class="muted">Prototype: any details work. Signing in opens the student view.</p></div>`};
+V.more=()=>head(t('more'),'')+`<ul class="list card" style="padding:4px 16px">${NAV[S.role].slice(4).map(v=>`<li><button class="lnk" data-go="${v}" style="display:flex;gap:10px;align-items:center">${ico(v)}${t(v)}</button></li>`).join('')}</ul>`;
+
+function go(v,id){S.view=v;if(id!==undefined)S.sel=id;S.pend={};try{if(location.hash.slice(1)!==v)history.replaceState(null,'','#'+v)}catch(_){}render();window.scrollTo(0,0)}
+const A={
+ upload(i){const r=S.reqs.find(x=>x.id===S.sel);const d=r.docs[i];d.st='revised';d.v++;r.hist.push([now(),`Sara uploaded ${d.n} v${d.v}`]);note('reviewer',`Sara A. uploaded a revision for ${r.id}`,'review',r.id);toast('Revision uploaded. Your reviewer has been notified.');render()},
+ good(i){const r=S.reqs.find(x=>x.id===S.sel);r.docs[i].st='ok';r.hist.push([now(),`Reviewer marked ${r.docs[i].n} ready`]);render()},
+ fix(i){S.pend[i]=1;render()},cancelfix(i){delete S.pend[i];render()},
+ savefix(i){const r=S.reqs.find(x=>x.id===S.sel);const v=$('#n'+i).value.trim();if(!v){toast('Say what must change.');return}const d=r.docs[i];d.st='fix';d.note=v;delete S.pend[i];r.hist.push([now(),`Reviewer requested a correction to ${d.n}`]);note('student',`Correction requested: ${d.n} (${r.id})`,'review',r.id);toast('Correction sent. The student has been notified.');render()},
+ ready(){const r=S.reqs.find(x=>x.id===S.sel);r.ready=true;r.hist.push([now(),'Reviewer marked all documents ready']);note('student',`${r.id}: all documents are ready`,'review',r.id);toast('Marked ready. The student has been notified.');render()},
+ assign(_,id){const r=S.reqs.find(x=>x.id===id);r.rev='Dr. Hiba O.';r.hist.push([now(),'Assigned to Dr. Hiba O.']);toast('Assigned (Q1: assignment rules to be confirmed).');render()},
+ verify(){S.user.elig='ok';note('student','Your Sudan Focus eligibility is verified','focus');toast('Eligibility verified.');render()},
+ askm(_,id){S.asked[id]=1;const m=S.mentors.find(x=>x.id===id);note('mentor',`${S.user.name} asked you to be their mentor`,'mentees');toast(`Request sent to ${m.n} (Q5: acceptance rules to be confirmed).`);render()},
+ submitwork(){const k=S.tasks.find(x=>x.id==S.sel);const f=$('#subf').files[0];k.sub=($('#sub').value.trim()||'Work submitted.')+(f?` · ${f.name}`:'');k.st='submitted';note('mentor',`${k.who} submitted "${k.t}"`,'task',k.id);toast('Submitted to your mentor.');render()},
+ taskacc(){const k=S.tasks.find(x=>x.id==S.sel);k.fb=$('#fb').value.trim()||'Well done.';k.st='accepted';note('student',`Task accepted: ${k.t}`,'task',k.id);toast('Task accepted.');render()},
+ taskchg(){const k=S.tasks.find(x=>x.id==S.sel);const v=$('#fb').value.trim();if(!v){toast('Add feedback first.');return}k.fb=v;k.st='changes';note('student',`Changes requested: ${k.t}`,'task',k.id);toast('Feedback sent.');render()},
+ off(_,id){if(S.role==='visitor'){toast('Downloading needs an account (F5.3).');go('signin','in');return}S.res.find(x=>x.id==id).off=true;toast(S.mode==='app'?'Saved inside the app for offline use.':'Downloaded (registered users only).');render()},
+ dropsaved(_,id){S.res.find(x=>x.id==id).off=false;render()},
+ applym(){S.mentors.push({id:'m'+Date.now(),n:S.user.name,f:'Public health',tags:S.user.interests.slice(),bio:'Applied from the profile page.',ok:false,creds:['credentials.pdf']});note('admin',`${S.user.name} applied to be a mentor`,'approvals');toast('Application sent to the team for review.')},
+ approve(_,id){S.mentors.find(x=>x.id===id).ok=true;toast('Approved. Now listed in the mentor directory.');render()},
+ reject(_,id){S.mentors=S.mentors.filter(x=>x.id!==id);toast('Application rejected.');render()},
+ reply(i){const m=S.inbox[i];const v=$('#r'+i).value.trim();if(!v)return;m.rep=v;m.st='Replied';if(m.from===S.user.name)note('student',`The team replied to ${m.id}`,'contact');toast('Reply sent (Q8: in-app, email or both to be confirmed).');render()},
+ newitem(){S.sel=0;go('cmsedit',0)},
+ signout(){S.role='visitor';$('#chat').classList.remove('open');go('landing');toast('Signed out.')},
+ export(){toast('Export prepared as CSV and document archive (prototype).')}
+};
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();$('#pop').classList.remove('open');go(g.dataset.go,g.dataset.id);return}
+ const a=e.target.closest('[data-act]');if(a){A[a.dataset.act]?.(+a.dataset.i,a.dataset.id);return}
+ const f=e.target.closest('[data-sf]');if(f){S.sf=f.dataset.sf;render();return}
+ const l=e.target.closest('[data-lib]');if(l){S.lib=l.dataset.lib;render();return}
+ const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;render();return}
+ if(e.target.closest('.play'))toast(S.audio?'Playing audio only.':`Playing at ${S.qual==='auto'?'automatic':S.qual+'p'} quality.`);
+ if(!e.target.closest('#pop,#bell'))$('#pop').classList.remove('open')});
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.dataset.cw){S.content.find(x=>x.id==el.dataset.cw).web=el.checked;toast('Website visibility updated.')}
+ if(el.dataset.ca){S.content.find(x=>x.id==el.dataset.ca).app=el.checked;toast('App visibility updated.')}
+ if(el.id==='qual'){S.qual=el.value;render()}if(el.id==='aud'){S.audio=el.checked;render()}if(el.id==='txt'){S.tx=el.checked;render()}
+ if(el.id==='s_other'){S.set.other=el.checked;toast(el.checked?'Other nationalities can now register.':'Registration limited to Sudanese students.')}
+ if(el.id==='s_wa'||el.id==='s_tg'){S.set[el.id==='s_wa'?'wa':'tg']=el.checked;toast(!S.set.wa&&!S.set.tg?'Only in-app notifications will be sent.':'Alert channels updated.')}
+ if(el.id==='s_h'){S.set.hours=el.value}});
+document.addEventListener('input',e=>{const id=e.target.id;const keep=(k)=>{S[k]=e.target.value;const p=e.target.selectionStart;render();const n=$('#'+id);n.focus();n.setSelectionRange(p,p)};if(id==='q')keep('q');if(id==='mq')keep('mq');if(id==='fq')keep('fq')});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='reqf'){const s=sch(S.sel);const id='R-'+(1060+S.reqs.length);S.reqs.push({id,sch:s.id,stu:S.user.name,rev:'Unassigned',ready:false,docs:s.docs.map((d,i)=>({n:d,st:'submitted',v:1,file:$('#f'+i).files[0]?.name})),hist:[[now(),`Sara uploaded ${s.docs.length} documents`]]});note('admin',`New review request ${id} needs a reviewer`,'queue');toast(`Request ${id} submitted.`);go('review',id)}
+ if(f.id==='logf'||f.id==='regf'){if(f.id==='regf'&&$('#rnat').value==='Other'&&!S.set.other){$('#rerr').textContent='Registration is open to Sudanese students only right now. An administrator can change this in Settings.';return}S.role='student';if(f.id==='regf')S.user.disp=$('#rn').value.trim().split(' ')[0]||'Sara';toast(f.id==='regf'?'Account created. Welcome!':'Signed in.');go('home');return}
+ if(f.id==='eligf'){S.user.elig='pending';toast('Proof submitted for verification.');render()}
+ if(f.id==='msgf'){const v=$('#msg').value.trim();if(!v)return;const th=S.threads.find(x=>x.id===S.sel);th.m.push(['me',v]);render();$('#msg').focus()}
+ if(f.id==='contf'){const v=$('#cm').value.trim();if(!v)return;const id='C-'+(320+S.inbox.length);S.inbox.push({id,from:S.role==='visitor'?($('#cnm').value.trim()||'Visitor')+' (no account)':S.user.name,topic:$('#ct').value,m:v,rep:'',st:'New'});note('admin',`New contact message ${id}`,'inbox');toast(`${t('received')}. Reference ${id}.`);render()}
+ if(f.id==='assignf'){S.tasks.push({id:Date.now(),who:$('#am').value,t:$('#at').value,d:$('#ad').value,due:$('#adue').value||'2026-12-21',st:'assigned'});note('student',`New task: ${$('#at').value}`,'tasks');toast('Task assigned. The mentee has been notified.');render()}
+ if(f.id==='proff'){S.user.disp=$('#dn').value.trim()||'Sara';S.user.vis=$('#vis').value;S.user.interests=$('#ints').value.split(',').map(x=>x.trim()).filter(Boolean);toast('Profile saved. Mentor suggestions updated.')}
+ if(f.id==='cmsf'){const c=S.content.find(x=>x.id==S.sel);const o={t:$('#cen').value,a:$('#car').value,ty:$('#cty').value,web:$('#cw').checked,app:$('#ca').checked,lite:!!$('#clite').value.trim()||(c&&c.lite)};if(c)Object.assign(c,o);else S.content.unshift({id:Date.now(),...o});toast(`Published to ${[o.web&&'website',o.app&&'app'].filter(Boolean).join(' and ')||'nowhere (both off)'}. The assistant now knows it (F8.6).`);go('cms')}
+ if(f.id==='cform'){const v=$('#cin').value.trim();if(!v)return;$('#cin').value='';say('me',esc(v));setTimeout(()=>answer(v),350)}});
+
+/* notifications */
+$('#bell').onclick=()=>{const L=S.notes.filter(x=>x.to===S.role);$('#pop').innerHTML=`<h3 style="margin:8px 0">${t('notifs')}</h3><ul class="list">${L.map(n=>`<li><button class="lnk" data-go="${n.v}" ${n.id?`data-id="${n.id}"`:''} style="font-weight:${n.n?600:400}">${esc(n.t)}</button></li>`).join('')||'<li class="muted">Nothing new.</li>'}</ul>`;L.forEach(n=>n.n=0);bell();$('#pop').classList.toggle('open')};
+$('#role').onchange=e=>{S.role=e.target.value;go(NAV[S.role][0])};
+$('#mWeb').onclick=()=>{S.mode='web';render()};$('#mApp').onclick=()=>{S.mode='app';render()};
+$('#lang').onclick=()=>{S.lang=S.lang==='en'?'ar':'en';try{localStorage.setItem('stk-lang',S.lang)}catch(_){}render();if(clog.innerHTML)say('bot',t('chathi'),true)};
+
+/* assistant */
+const clog=$('#clog');
+function say(w,html,reset){if(reset)clog.innerHTML='';clog.insertAdjacentHTML('beforeend',`<div class="bub ${w==='me'?'me':w==='sys'?'sys':''}">${html}</div>`);clog.scrollTop=clog.scrollHeight}
+function answer(q){if(S.chatLive){say('bot','<b>Amna (team):</b> Thanks, let me check that for you.');return}
+ const w=q.toLowerCase().split(/\W+/).filter(x=>x.length>3);const hit=(s)=>w.filter(x=>s.toLowerCase().includes(x)).length;
+ const C=[...S.sch.filter(s=>!s.focus||S.user.elig==='ok').map(s=>({sc:hit(s.name+' '+s.where+' '+s.lvl+' '+s.docs.join(' ')),txt:`${s.name}: deadline ${fmt(s.dl)}. Usually needs ${s.docs.join(', ')}.`,go:'sch',id:s.id,l:s.name})),
+  ...S.faqs.map(f=>({sc:hit(f[1]+' '+f[2]),txt:f[2],go:'news',l:t('faqT')})),...S.res.map(r=>({sc:hit(r.t+' '+r.ty),txt:`Try "${r.t}" in the library.`,go:'library',l:t('library')})),
+  ...S.sess.map(s=>({sc:hit(s.t),txt:`Session: ${s.t} with ${s.h}.`,go:'session',id:s.id,l:s.t})),...S.news.map(n=>({sc:hit(n.t+' '+n.b),txt:n.b,go:'news',l:t('newsT')})),
+  ...S.mentors.filter(m=>m.ok).map(m=>({sc:hit(m.f+' '+m.tags.join(' ')),txt:`${m.n} mentors in ${m.f}.`,go:'mentors',l:t('mentors')}))].filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,2);
+ if(!C.length){say('bot',`${t('noans')} <br><button class="btn alt" style="margin-top:6px" id="tohuman">${t('human')}</button>`);return}
+ say('bot',C.map(c=>`${esc(c.txt)}<br><button class="lnk" data-go="${c.go}" ${c.id?`data-id="${c.id}"`:''}>→ ${esc(c.l)}</button>`).join('<hr style="border:0;border-top:1px solid var(--line)">'))}
+clog.addEventListener('click',e=>{if(e.target.id==='tohuman'){S.chatLive=true;$('#cmode').textContent='Live';say('sys',`Connecting you to the team. Live chat hours: ${esc(S.set.hours)}`);setTimeout(()=>say('bot','<b>Amna (team):</b> Hello, I\'m here. How can I help?'),700)}});
+$('#fab').onclick=()=>{$('#chat').classList.toggle('open');if(!clog.innerHTML){say('bot',t('chathi'));say('sys','Try: "Chevening documents", "offline", "public health mentor", or "visa interview"')}$('#cin').focus()};
+$('#cclose').onclick=()=>$('#chat').classList.remove('open');
+
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.view){S.view=h;render()}});
+try{const l=localStorage.getItem('stk-lang');if(l)S.lang=l}catch(_){}
+{const h=location.hash.slice(1);if(V[h]&&!['sch','request','review','task','thread','session','cmsedit'].includes(h))S.view=h}
+render();
+}
+</script>
+</body>
+</html>
